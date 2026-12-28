@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src blob: data:; worker-src blob:; script-src 'sha256-SCRIPT_HASH' 'wasm-unsafe-eval'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>領収書保管庫｜端末内で使える単独版</title>
+<style>
+:root{--ink:#172b25;--green:#145549;--desk:#e5eee8;--line:#d3dfd8;--gray:#495d55;--leaf:#becfc2;--paper:#fffef9;--milk:#eeeade;--pine:#2a6557;--orange:#ef693d;--serif:"Yu Mincho","Noto Serif CJK JP",serif}
+*{box-sizing:border-box}
+body{margin:0;background:#fdfcf9;color:var(--ink);font:16px/1.75 system-ui,sans-serif;letter-spacing:.02em;font-feature-settings:"palt";font-variant-numeric:tabular-nums}
+main{max-width:1056px;width:92%;margin:auto}
+h1,h2,h3,p{margin:0}
+h1{font:600 clamp(36px,5vw,58px)/1.4 var(--serif)}
+h2{font-size:21px;font-weight:600}
+header,.brand,.line,.actions,.row{display:flex;align-items:center;gap:12px}
+header,.line,.row{justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid var(--line)}
+.brand{font:700 22px var(--serif);color:var(--green)}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:white;padding:8px 12px;min-width:0}
+button{cursor:pointer}button:hover{border-color:var(--green)}
+button:disabled{cursor:wait;opacity:.55}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.primary{background:var(--green);color:white;padding:12px 24px;font-weight:600}
+.plain{background:none;color:var(--green);border:none;text-decoration:underline;text-underline-offset:4px}
+#home{display:grid;grid-template-columns:1.15fr 1fr;gap:4%;align-items:center;padding:32px 0}
+#home p{max-width:28em;margin:16px 0 24px;line-height:1.95}
+.still{width:100%;height:auto;color:var(--ink)}
+small,footer,.muted{color:var(--gray);font-size:14px}
+#archive{border-top:1px solid var(--line);padding:24px 0 40px}
+#archive .line{padding-bottom:16px}
+input,select,textarea{width:100%}
+#find{max-width:26em}
+.row{width:100%;text-align:left;background:none;border:0;border-radius:0;padding:16px 8px;border-bottom:1px solid var(--line)}
+.row:hover{background:var(--desk)}
+.copy{flex:1;min-width:0;overflow-wrap:anywhere}
+.copy b,.copy small{display:block}
+mark{background:#ffe1b6;color:var(--ink)}
+#editor{padding:24px 0}
+#editor .line{margin-bottom:16px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px;align-items:start}
+.photo{background:var(--desk);border-radius:8px;padding:24px;display:grid;place-items:center}
+#preview{display:block;max-width:100%;max-height:450px}
+form{display:grid;gap:12px}
+label{font-size:14px;color:var(--gray);display:block}
+label :is(input,select,textarea){margin-top:4px;font-size:16px;color:var(--ink)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+textarea{resize:vertical;display:block;line-height:1.65}
+#remove{margin-left:auto;color:#8e3724}
+#state:not(:empty){padding:12px 0;color:var(--green);font-size:15px}
+.actions{flex-wrap:wrap}
+#empty{padding:28px 0;color:var(--gray)}
+footer{padding:20px 0 36px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:720px){
+ #home{display:flex;flex-direction:column-reverse;align-items:start;padding:20px 0 28px}
+ .still{max-width:270px;align-self:center}
+ header{padding:16px 0}.brand{font-size:18px;gap:8px}
+ h2{font-size:19px}
+ #home p{font-size:15px;margin:12px 0 16px}
+ .split{grid-template-columns:1fr;gap:16px}.photo{padding:12px}#preview{max-height:270px}
+ .pair{grid-template-columns:1fr}
+ #archive .line{align-items:stretch;flex-direction:column}
+ .row{gap:8px;font-size:14px;flex-wrap:wrap;padding:12px 4px}
+ .primary{padding:12px 16px}.actions{gap:8px}
+ #find{max-width:none}header small{font-size:12px}
+}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><svg width="32" height="32" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="m0 8 12-6 12 6-12 6zm0 5 3-1.5 9 4.5 9-4.5 3 1.5-12 6z"/><path fill="var(--orange)" stroke="none" d="m0 18 3-1.5 9 4.5 9-4.5 3 1.5-12 6z"/></svg>領収書保管庫</div><small>端末内で処理</small></header>
+<p id="state" role="status"></p>
+<section id="home">
+<div>
+<h1>領収書の整理</h1>
+<p>レシートの写真から、日付と合計金額を読み取ります。読み取った内容を確認して、科目ごとに整理できます。</p>
+<div class="actions">
+<button class="primary" id="pick">画像を選ぶ</button><button class="plain" id="sample">見本で試す</button>
+<input hidden type="file" accept="image/jpeg,image/png,image/webp" id="file">
+</div>
+</div>
+<svg class="still" viewBox="0 0 520 328" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+ <pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".83" fill="currentColor" stroke="none"/></pattern>
+ <pattern id="engrave" width="5" height="5" patternUnits="userSpaceOnUse"><path d="m-1 1 2-2M0 5 5 0m-1 6 2-2" stroke-width="1"/></pattern>
+ <g id="pin"><path d="M20 0v46a10 10 0 0 1-20 0V-6a7 7 0 0 1 14 0v47a4 4 0 0 1-8 0V9" stroke-width="3.5" stroke="var(--orange)"/></g>
+ <g id="tip">
+  <path d="M0 2a9 9 0 0 1 18 0v178l-9 38-9-38z" fill="var(--paper)"/>
+  <path d="M0 12h18v168H0z" fill="var(--orange)"/><path d="M6 13v166M14 13v166m-11 0 4 3 5-3 4 3" stroke-width="1.2"/>
+  <path d="m6 205 3 13 3-13zM1 7h16" fill="currentColor"/>
+ </g>
+</defs>
+<g transform="translate(72 87) rotate(-10 155 97)">
+ <path d="M9 0h97l17 16h170q10 0 10 10v172q0 9-10 9H5q-8 0-8-10V10Q-3 0 9 0" fill="var(--pine)"/>
+ <path d="M18 9h64" stroke="var(--paper)" stroke-width="3"/>
+ <path d="M6 28h284v158H6z" fill="var(--paper)"/>
+ <path d="M6 34h290v150H6z" fill="var(--leaf)"/>
+ <path d="M-3 197 -14 51q-1-9 8-9h116l18 11h169q9 0 10 9l6 139q0 6-9 6H6q-8 0-9-10Z" fill="var(--pine)"/>
+ <path d="M-2 197 -14 58l72-1 186 125 64 20H6Z" stroke="none" fill="url(#screen)" opacity=".64"/>
+ <path d="M3 190h49m-48 6h35" stroke="var(--leaf)" stroke-width="1.3"/>
+</g>
+<g id="cashArt">
+ <g transform="translate(296 28) rotate(13 89 119)">
+  <rect x="0" y="7" width="175" height="227" rx="18" fill="var(--ink)"/>
+  <rect width="175" height="226" rx="17" fill="var(--milk)"/>
+  <path fill="var(--paper)" d="M17 18h141v46H17z"/>
+  <path fill="var(--leaf)" d="M17 18h141v40H17z"/>
+  <text x="149" y="50" text-anchor="end" fill="var(--ink)" stroke="none" font-family="monospace" font-weight="600" font-size="31">1,320</text>
+  <path d="M113 75h42m-42 4h42" stroke-width="1.6"/>
+  <circle cx="21" cy="76" r="3" fill="var(--orange)" stroke="none"/>
+  <g transform="translate(16 90)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">7</text></g><g transform="translate(53 90)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">8</text></g><g transform="translate(90 90)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">9</text></g><g transform="translate(127 90)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--pine)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--paper)" stroke="none">÷</text></g><g transform="translate(16 121)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">4</text></g><g transform="translate(53 121)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">5</text></g><g transform="translate(90 121)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">6</text></g><g transform="translate(127 121)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--pine)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--paper)" stroke="none">×</text></g><g transform="translate(16 152)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">1</text></g><g transform="translate(53 152)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">2</text></g><g transform="translate(90 152)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">3</text></g><g transform="translate(127 152)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--pine)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--paper)" stroke="none">−</text></g><g transform="translate(16 183)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">0</text></g><g transform="translate(53 183)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">.</text></g><g transform="translate(90 183)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--orange)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">=</text></g><g transform="translate(127 183)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--pine)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--paper)" stroke="none">+</text></g>
+ </g>
+ <g transform="translate(96 15) rotate(-6 90 130)">
+  <path d="M8 8h159v252l-8-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4z" fill="url(#engrave)" stroke="none"/>
+  <path d="M0 0h160v252l-8-5-8 5l-8-5-8 5l-8-5-8 5l-8-5-8 5l-8-5-8 5l-8-5-8 5l-8-5-8 5l-8-5-8 5l-8-5-8 5l-8-5-8 5Z" fill="var(--paper)"/>
+  <path d="M62 24h36m-64 31h92m-79 8h66" stroke-width="2.3"/>
+  <path d="M20 81h120M20 159h120" stroke-dasharray="3 5" stroke-width="1.5"/>
+  <path d="M22 98h50m33 0h32M22 115h37m49 0h29M22 132h57m29 0h29" stroke-width="2.5"/>
+  <path d="M21 179h31" stroke-width="4"/>
+  <text x="139" y="186" text-anchor="end" fill="var(--ink)" stroke="none" font-size="20" font-weight="600" font-family="monospace">¥1,320</text>
+  <path d="M77 193q38-4 64-3" stroke="var(--orange)" stroke-width="4"/>
+  <path d="M28 212v17" stroke-linecap="butt" stroke-width="1"/><path d="M33 212v17" stroke-linecap="butt" stroke-width="2"/><path d="M36 212v17" stroke-linecap="butt" stroke-width="4"/><path d="M43 212v17" stroke-linecap="butt" stroke-width="1"/><path d="M47 212v17" stroke-linecap="butt" stroke-width="2"/><path d="M49 212v17" stroke-linecap="butt" stroke-width="4"/><path d="M55 212v17" stroke-linecap="butt" stroke-width="1"/><path d="M60 212v17" stroke-linecap="butt" stroke-width="2"/><path d="M64 212v17" stroke-linecap="butt" stroke-width="4"/><path d="M71 212v17" stroke-linecap="butt" stroke-width="1"/><path d="M76 212v17" stroke-linecap="butt" stroke-width="2"/><path d="M81 212v17" stroke-linecap="butt" stroke-width="4"/><path d="M84 212v17" stroke-linecap="butt" stroke-width="1"/><path d="M89 212v17" stroke-linecap="butt" stroke-width="2"/><path d="M94 212v17" stroke-linecap="butt" stroke-width="4"/><path d="M100 212v17" stroke-linecap="butt" stroke-width="1"/><path d="M106 212v17" stroke-linecap="butt" stroke-width="2"/><path d="M109 212v17" stroke-linecap="butt" stroke-width="4"/><path d="M115 212v17" stroke-linecap="butt" stroke-width="1"/><path d="M118 212v17" stroke-linecap="butt" stroke-width="2"/><path d="M123 212v17" stroke-linecap="butt" stroke-width="4"/><path d="M128 212v17" stroke-linecap="butt" stroke-width="1"/>
+  <use href="#pin" transform="translate(18 1) scale(.8)"/>
+ </g>
+ <use href="#tip" transform="translate(482 206) rotate(63)"/>
+</g>
+</svg>
+</section>
+<section id="editor" hidden>
+<div class="line"><h2>読み取り内容の確認</h2><button id="cancel">閉じる</button></div>
+<div class="split">
+<div class="photo"><img id="preview" alt="取り込んだ画像"></div>
+<form id="fields" autocomplete="off">
+<label>支払先<input id="title" required maxlength="120" spellcheck="false"></label>
+<div class="pair">
+<label>日付<input type="date" id="date" required></label>
+<label>合計金額（円）<input id="amount" inputmode="numeric" required maxlength="16"></label>
+</div>
+<label>科目<select id="group"><option>未分類</option><option>消耗品費</option><option>旅費交通費</option><option>通信費</option><option>新聞図書費</option><option>その他</option></select></label>
+<label>読み取った文字<textarea id="body" rows="4" spellcheck="false" maxlength="50000"></textarea></label>
+<small>画像と照らし合わせ、読み間違いがあれば直してください。</small>
+<div class="actions"><button class="primary" id="save">この端末に保存</button><button type="button" class="plain" id="remove">削除</button></div>
+</form>
+</div></section>
+<section id="archive">
+<div class="line"><h2>保存した領収書 <small id="count" role="status"></small></h2>
+<input type="search" id="find" maxlength="100" placeholder="支払先・金額・日付・科目で検索" aria-label="保存したデータを検索" autocomplete="off" spellcheck="false"></div>
+<div id="list"></div>
+<p id="empty">「見本で試す」から、架空の領収書を読み取れます。</p>
+</section>
+<footer>画像と入力内容はこのブラウザに保存します。同期やバックアップはありません。大切な原本は別に保管してください。</footer>
+<noscript>このアプリを使用するにはJavaScriptが必要です。</noscript>
+</main>
+<script>/* CODE */</script>
+</body></html>
