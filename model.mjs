@@ -29,3 +29,48 @@ export function yenValue(input) {
   const amount=Number(text.replaceAll(',',''))
   return Number.isSafeInteger(amount)?amount:null
 }
+
+export function receipt(row){
+  return {ratio:100,status:'要確認',memo:'',history:[],received:row.date,kind:'紙',...row}
+}
+
+export function inRange(row,q){
+  return (q.deleted||!row.deleted) && matches(row,q.query||'') &&
+    (!q.start || row.date>=q.start) && (!q.end || row.date<=q.end) &&
+    (!q.min || row.amount>=Number(q.min)) && (!q.max || row.amount<=Number(q.max))
+}
+
+export function allocated(row){
+  return Math.round(row.amount*row.ratio/100)
+}
+
+export function totals(rows){
+  const months=new Map()
+  for(const row of rows){
+    if(row.deleted)continue
+    const key=row.date.slice(0,7)
+    const m=months.get(key)||{month:key,count:0,amount:0,share:0}
+    m.count++
+    m.amount+=row.amount
+    m.share+=allocated(row)
+    months.set(key,m)
+  }
+  return Array.from(months.values()).sort((a,b)=>a.month.localeCompare(b.month))
+}
+
+export function csv(rows,journal){
+  const lines=[journal?['取引年月日','借方勘定科目','借方金額','貸方勘定科目','貸方金額','摘要','証憑ID']:
+    ['取引年月日','取引先','金額','勘定科目','事業按分%','メモ','状態','削除','証憑ID']]
+  for(const r of rows){
+    if(journal && r.deleted)continue
+    lines.push(journal?
+      [r.date,r.group||'（科目未設定）',allocated(r),'事業主借',allocated(r),[r.title,r.memo].filter(Boolean).join(' '),r.id]:
+      [r.date,r.title,r.amount,r.group,r.ratio,r.memo,r.status,r.deleted?'削除済':'',r.id])
+  }
+  function quote(value){
+    const s=String(value??'')
+    const guard=/^[\s\u0000-\u001f]*[=+@-]/.test(s.normalize('NFKC'))?"'":''
+    return '"'+guard+s.replaceAll('"','""')+'"'
+  }
+  return '\ufeff'+lines.map(line=>line.map(quote).join(',')).join('\r\n')
+}

@@ -7,150 +7,130 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src blob: data:; worker-src blob:; script-src 'sha256-SCRIPT_HASH' 'wasm-unsafe-eval'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>領収書保管庫｜端末内で使える単独版</title>
 <style>
-:root{--ink:#172b25;--green:#145549;--desk:#e5eee8;--line:#d3dfd8;--gray:#495d55;--leaf:#becfc2;--paper:#fffef9;--milk:#eeeade;--pine:#2a6557;--orange:#ef693d;--serif:"Yu Mincho","Noto Serif CJK JP",serif}
-*{box-sizing:border-box}
-body{margin:0;background:#fdfcf9;color:var(--ink);font:16px/1.75 system-ui,sans-serif;letter-spacing:.02em;font-feature-settings:"palt";font-variant-numeric:tabular-nums}
-main{max-width:1056px;width:92%;margin:auto}
-h1,h2,h3,p{margin:0}
-h1{font:600 clamp(36px,5vw,58px)/1.4 var(--serif)}
-h2{font-size:21px;font-weight:600}
-header,.brand,.line,.actions,.row{display:flex;align-items:center;gap:12px}
-header,.line,.row{justify-content:space-between}
-header{padding:20px 0;border-bottom:1px solid var(--line)}
-.brand{font:700 22px var(--serif);color:var(--green)}
-button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:white;padding:8px 12px;min-width:0}
-button{cursor:pointer}button:hover{border-color:var(--green)}
-button:disabled{cursor:wait;opacity:.55}
-:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.primary{background:var(--green);color:white;padding:12px 24px;font-weight:600}
-.plain{background:none;color:var(--green);border:none;text-decoration:underline;text-underline-offset:4px}
-#home{display:grid;grid-template-columns:1.15fr 1fr;gap:4%;align-items:center;padding:32px 0}
-#home p{max-width:28em;margin:16px 0 24px;line-height:1.95}
-.still{width:100%;height:auto;color:var(--ink)}
-small,footer,.muted{color:var(--gray);font-size:14px}
-#archive{border-top:1px solid var(--line);padding:24px 0 40px}
-#archive .line{padding-bottom:16px}
-input,select,textarea{width:100%}
-#find{max-width:26em}
-.row{width:100%;text-align:left;background:none;border:0;border-radius:0;padding:16px 8px;border-bottom:1px solid var(--line)}
-.row:hover{background:var(--desk)}
-.copy{flex:1;min-width:0;overflow-wrap:anywhere}
-.copy b,.copy small{display:block}
-mark{background:#ffe1b6;color:var(--ink)}
-#editor{padding:24px 0}
-#editor .line{margin-bottom:16px}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px;align-items:start}
-.photo{background:var(--desk);border-radius:8px;padding:24px;display:grid;place-items:center}
-#preview{display:block;max-width:100%;max-height:450px}
-form{display:grid;gap:12px}
-label{font-size:14px;color:var(--gray);display:block}
-label :is(input,select,textarea){margin-top:4px;font-size:16px;color:var(--ink)}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-textarea{resize:vertical;display:block;line-height:1.65}
-#remove{margin-left:auto;color:#8e3724}
-#state:not(:empty){padding:12px 0;color:var(--green);font-size:15px}
-.actions{flex-wrap:wrap}
-#empty{padding:28px 0;color:var(--gray)}
-footer{padding:20px 0 36px;border-top:1px solid var(--line)}
-[hidden]{display:none!important}
-@media(max-width:720px){
- #home{display:flex;flex-direction:column-reverse;align-items:start;padding:20px 0 28px}
- .still{max-width:270px;align-self:center}
- header{padding:16px 0}.brand{font-size:18px;gap:8px}
- h2{font-size:19px}
- #home p{font-size:15px;margin:12px 0 16px}
- .split{grid-template-columns:1fr;gap:16px}.photo{padding:12px}#preview{max-height:270px}
- .pair{grid-template-columns:1fr}
- #archive .line{align-items:stretch;flex-direction:column}
- .row{gap:8px;font-size:14px;flex-wrap:wrap;padding:12px 4px}
- .primary{padding:12px 16px}.actions{gap:8px}
- #find{max-width:none}header small{font-size:12px}
+:root{color-scheme:light dark;--bg:#f6f8fc;--paper:white;--ink:#19232f;--sub:#46556a;--line:#c4cedb;--link:#124c9b;--on:white;--focus:#e4eefa;--warn:#873900;--danger:#a52620}
+@media(prefers-color-scheme:dark){:root{--bg:#13181f;--paper:#1b222b;--line:#606f80;--ink:#f2f4f8;--sub:#c5d0de;--link:#aecfff;--on:#102e58;--focus:#243957;--warn:#ffb4aa;--danger:#ffb4aa}}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:auto;max-width:1152px;padding:16px 24px 32px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+h1,h2,h3{margin:0;font-size:18px;font-weight:600;line-height:1.4}h1{font-size:24px}
+header,nav,.bar,.actions,.pair,.check{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.bar{justify-content:space-between;min-height:44px}
+nav{margin:8px 0 16px;border-bottom:1px solid var(--line)}
+small,label,th,dt,.dim,footer{font-size:14px;color:var(--sub)}
+button,summary,a{color:var(--link);cursor:pointer}
+button,input,select,textarea{font:inherit;min-width:0;min-height:44px;background:var(--paper);border:1px solid var(--line);padding:8px 12px;border-radius:8px}
+button{padding:8px 16px;border-radius:12px;font-weight:500}
+button:disabled{color:var(--sub);cursor:default}
+button:hover:not(:disabled),#list tr:hover{background:var(--focus)}
+button.primary:not(:disabled),button[aria-pressed=true]{background:var(--link);color:var(--on);border-color:var(--link)}
+button.ghost,nav button,td button{background:none;border-color:transparent}
+nav button{color:var(--sub);border-radius:8px 8px 0 0;padding-inline:24px}
+nav button[aria-current]{color:var(--link);border-bottom:2px solid;font-weight:600}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+label{display:grid;gap:4px;min-width:0}
+input,select,textarea{width:100%;font-size:16px;color:var(--ink)}input::placeholder{color:var(--sub)}
+.filters,#intake,#manual{margin-top:12px;padding:16px;background:var(--paper);border-radius:12px}
+.filters{padding-bottom:0}.filters .check{padding-bottom:12px;color:var(--ink);font-size:16px}
+.filter,.range{display:grid;gap:12px;grid-template-columns:2fr 1fr 1fr}
+.range{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0}
+summary{line-height:24px;padding:12px 0}
+.check input{min-height:20px;width:20px;height:20px;accent-color:var(--link)}
+.results{margin:4px 0;font-size:15px}
+table{width:100%;border-collapse:collapse;background:var(--paper);font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}th{font-weight:500}
+#list tr{cursor:pointer}
+#list td:nth-child(2){width:36%;padding-block:4px}
+#list td:nth-child(4){width:18%}
+td button{text-align:left;color:inherit;padding:4px 0;width:100%}
+td button:hover{text-decoration:underline}
+.num,#summary :is(th,td):not(:first-child){text-align:right;white-space:nowrap}
+.review{color:var(--warn);font-weight:600}
+tfoot{font-weight:600}
+#summary h3,footer{margin:24px 0 8px}
+#csvActions{margin-top:16px}
+dialog{width:min(1088px,96%);height:94dvh;max-width:100%;max-height:100dvh;background:var(--paper);color:inherit;border:1px solid var(--line);border-radius:16px;padding:0 24px 24px;overscroll-behavior:contain}
+dialog::backdrop{background:var(--bg)}
+html:has(dialog[open]){overflow:hidden}
+dialog .bar{position:sticky;top:0;background:var(--paper);padding:8px 0;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:24px}
+#preview{width:100%;max-height:74vh;object-fit:contain}
+form,.stack{display:grid;gap:12px;min-width:0}
+dl{margin:0}dt{margin-top:8px}dd{margin:0 0 8px;white-space:pre-wrap}
+pre{white-space:pre-wrap;padding:12px;background:var(--bg);font:inherit}
+#intake p{margin:8px 0 12px}#manual{max-width:760px}
+#state:empty,#error:empty,#issue:empty{display:none}
+#issue,#error,#purge{color:var(--danger)}
+@media(max-width:760px){
+ body{padding:8px 12px 24px}h1{font-size:20px}
+ button,nav button{padding-inline:12px}nav{margin:0 0 12px}nav button{flex:1}
+ .filters{padding:12px 12px 0}.filter{grid-template-columns:repeat(2,minmax(0,1fr))}.filter label:first-child{grid-column:1/-1}
+ #ledger,#list{display:block}#ledger thead,#list td:last-child{display:none}
+ #list tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:4px 12px 12px;border-bottom:1px solid var(--line)}
+ #list tr td:nth-child(n){border:none;padding:0;width:auto;min-width:0}
+ #list tr td:nth-child(2){grid-row:1;grid-column:1/3}
+ #list .num{grid-row:1;grid-column:3;font-weight:600}
+ #list td:nth-child(5){text-align:right}
+ #list td:not(.num,.vendor){font-size:14px}
+ #summary td,#summary th{padding:8px 4px;font-size:14px}
+ dialog{padding:0 12px 20px;width:100%;height:100dvh;border-radius:0}
+ .split{grid-template-columns:1fr;gap:12px}#preview{max-height:32dvh}
+ .range input{padding:8px 4px}
 }
-</style>
-</head>
-<body><main>
-<header><div class="brand"><svg width="32" height="32" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="m0 8 12-6 12 6-12 6zm0 5 3-1.5 9 4.5 9-4.5 3 1.5-12 6z"/><path fill="var(--orange)" stroke="none" d="m0 18 3-1.5 9 4.5 9-4.5 3 1.5-12 6z"/></svg>領収書保管庫</div><small>端末内で処理</small></header>
+</style></head>
+<body>
+<header><h1>領収書</h1><small>このブラウザに保存</small></header>
+<nav><button id="showList" aria-current="page">一覧</button><button id="help">使い方</button></nav>
+<main id="archive">
+<div class="bar"><button id="register" class="primary">領収書を登録</button><button class="ghost" id="refresh">再読み込み</button></div>
+<section id="intake" hidden>
+<div class="bar"><h2>領収書を登録</h2><button class="ghost" id="hide">閉じる</button></div>
+<p>画像はこの端末で読み取ります。PDFは原本を保存し、取引内容を手入力します。</p>
+<div class="actions"><button class="primary" id="pick">ファイルを選ぶ</button><button id="sample">見本で試す</button>
+<input type="file" hidden id="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+</section>
 <p id="state" role="status"></p>
-<section id="home">
-<div>
-<h1>領収書の整理</h1>
-<p>レシートの写真から、日付と合計金額を読み取ります。読み取った内容を確認して、科目ごとに整理できます。</p>
-<div class="actions">
-<button class="primary" id="pick">画像を選ぶ</button><button class="plain" id="sample">見本で試す</button>
-<input hidden type="file" accept="image/jpeg,image/png,image/webp" id="file">
-</div>
-</div>
-<svg class="still" viewBox="0 0 520 328" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-<defs>
- <pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".83" fill="currentColor" stroke="none"/></pattern>
- <pattern id="engrave" width="5" height="5" patternUnits="userSpaceOnUse"><path d="m-1 1 2-2M0 5 5 0m-1 6 2-2" stroke-width="1"/></pattern>
- <g id="pin"><path d="M20 0v46a10 10 0 0 1-20 0V-6a7 7 0 0 1 14 0v47a4 4 0 0 1-8 0V9" stroke-width="3.5" stroke="var(--orange)"/></g>
- <g id="tip">
-  <path d="M0 2a9 9 0 0 1 18 0v178l-9 38-9-38z" fill="var(--paper)"/>
-  <path d="M0 12h18v168H0z" fill="var(--orange)"/><path d="M6 13v166M14 13v166m-11 0 4 3 5-3 4 3" stroke-width="1.2"/>
-  <path d="m6 205 3 13 3-13zM1 7h16" fill="currentColor"/>
- </g>
-</defs>
-<g transform="translate(72 87) rotate(-10 155 97)">
- <path d="M9 0h97l17 16h170q10 0 10 10v172q0 9-10 9H5q-8 0-8-10V10Q-3 0 9 0" fill="var(--pine)"/>
- <path d="M18 9h64" stroke="var(--paper)" stroke-width="3"/>
- <path d="M6 28h284v158H6z" fill="var(--paper)"/>
- <path d="M6 34h290v150H6z" fill="var(--leaf)"/>
- <path d="M-3 197 -14 51q-1-9 8-9h116l18 11h169q9 0 10 9l6 139q0 6-9 6H6q-8 0-9-10Z" fill="var(--pine)"/>
- <path d="M-2 197 -14 58l72-1 186 125 64 20H6Z" stroke="none" fill="url(#screen)" opacity=".64"/>
- <path d="M3 190h49m-48 6h35" stroke="var(--leaf)" stroke-width="1.3"/>
-</g>
-<g id="cashArt">
- <g transform="translate(296 28) rotate(13 89 119)">
-  <rect x="0" y="7" width="175" height="227" rx="18" fill="var(--ink)"/>
-  <rect width="175" height="226" rx="17" fill="var(--milk)"/>
-  <path fill="var(--paper)" d="M17 18h141v46H17z"/>
-  <path fill="var(--leaf)" d="M17 18h141v40H17z"/>
-  <text x="149" y="50" text-anchor="end" fill="var(--ink)" stroke="none" font-family="monospace" font-weight="600" font-size="31">1,320</text>
-  <path d="M113 75h42m-42 4h42" stroke-width="1.6"/>
-  <circle cx="21" cy="76" r="3" fill="var(--orange)" stroke="none"/>
-  <g transform="translate(16 90)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">7</text></g><g transform="translate(53 90)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">8</text></g><g transform="translate(90 90)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">9</text></g><g transform="translate(127 90)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--pine)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--paper)" stroke="none">÷</text></g><g transform="translate(16 121)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">4</text></g><g transform="translate(53 121)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">5</text></g><g transform="translate(90 121)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">6</text></g><g transform="translate(127 121)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--pine)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--paper)" stroke="none">×</text></g><g transform="translate(16 152)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">1</text></g><g transform="translate(53 152)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">2</text></g><g transform="translate(90 152)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">3</text></g><g transform="translate(127 152)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--pine)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--paper)" stroke="none">−</text></g><g transform="translate(16 183)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">0</text></g><g transform="translate(53 183)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--paper)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">.</text></g><g transform="translate(90 183)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--orange)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--ink)" stroke="none">=</text></g><g transform="translate(127 183)"><rect width="29" height="23" rx="5" y="2" fill="var(--ink)"/><rect width="29" height="23" rx="5" fill="var(--pine)"/><text x="14.5" y="16.5" font-size="15" text-anchor="middle" font-family="monospace" fill="var(--paper)" stroke="none">+</text></g>
- </g>
- <g transform="translate(96 15) rotate(-6 90 130)">
-  <path d="M8 8h159v252l-8-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4-7-4-7 4z" fill="url(#engrave)" stroke="none"/>
-  <path d="M0 0h160v252l-8-5-8 5l-8-5-8 5l-8-5-8 5l-8-5-8 5l-8-5-8 5l-8-5-8 5l-8-5-8 5l-8-5-8 5l-8-5-8 5l-8-5-8 5Z" fill="var(--paper)"/>
-  <path d="M62 24h36m-64 31h92m-79 8h66" stroke-width="2.3"/>
-  <path d="M20 81h120M20 159h120" stroke-dasharray="3 5" stroke-width="1.5"/>
-  <path d="M22 98h50m33 0h32M22 115h37m49 0h29M22 132h57m29 0h29" stroke-width="2.5"/>
-  <path d="M21 179h31" stroke-width="4"/>
-  <text x="139" y="186" text-anchor="end" fill="var(--ink)" stroke="none" font-size="20" font-weight="600" font-family="monospace">¥1,320</text>
-  <path d="M77 193q38-4 64-3" stroke="var(--orange)" stroke-width="4"/>
-  <path d="M28 212v17" stroke-linecap="butt" stroke-width="1"/><path d="M33 212v17" stroke-linecap="butt" stroke-width="2"/><path d="M36 212v17" stroke-linecap="butt" stroke-width="4"/><path d="M43 212v17" stroke-linecap="butt" stroke-width="1"/><path d="M47 212v17" stroke-linecap="butt" stroke-width="2"/><path d="M49 212v17" stroke-linecap="butt" stroke-width="4"/><path d="M55 212v17" stroke-linecap="butt" stroke-width="1"/><path d="M60 212v17" stroke-linecap="butt" stroke-width="2"/><path d="M64 212v17" stroke-linecap="butt" stroke-width="4"/><path d="M71 212v17" stroke-linecap="butt" stroke-width="1"/><path d="M76 212v17" stroke-linecap="butt" stroke-width="2"/><path d="M81 212v17" stroke-linecap="butt" stroke-width="4"/><path d="M84 212v17" stroke-linecap="butt" stroke-width="1"/><path d="M89 212v17" stroke-linecap="butt" stroke-width="2"/><path d="M94 212v17" stroke-linecap="butt" stroke-width="4"/><path d="M100 212v17" stroke-linecap="butt" stroke-width="1"/><path d="M106 212v17" stroke-linecap="butt" stroke-width="2"/><path d="M109 212v17" stroke-linecap="butt" stroke-width="4"/><path d="M115 212v17" stroke-linecap="butt" stroke-width="1"/><path d="M118 212v17" stroke-linecap="butt" stroke-width="2"/><path d="M123 212v17" stroke-linecap="butt" stroke-width="4"/><path d="M128 212v17" stroke-linecap="butt" stroke-width="1"/>
-  <use href="#pin" transform="translate(18 1) scale(.8)"/>
- </g>
- <use href="#tip" transform="translate(482 206) rotate(63)"/>
-</g>
-</svg>
-</section>
-<section id="editor" hidden>
-<div class="line"><h2>読み取り内容の確認</h2><button id="cancel">閉じる</button></div>
-<div class="split">
-<div class="photo"><img id="preview" alt="取り込んだ画像"></div>
+<p id="empty">まだ領収書が登録されていません。</p>
+<div id="records" hidden>
+<section class="filters" aria-label="絞り込み">
+<div class="filter"><label>取引先<input type="search" placeholder="店名で絞り込み" id="find" autocomplete="off"></label>
+<label>期間<select id="period"><option>すべて</option><option>今月</option><option>先月</option><option>日付指定</option></select></label>
+<label>状態<select id="status"></select></label></div>
+<div id="dates" class="range" hidden><label>開始日<input id="start" type="date"></label><label>終了日<input id="end" type="date"></label></div>
+<details id="extras"><summary>詳しい条件<span id="applied"></span></summary>
+<div class="range"><label>金額の下限（円）<input id="min" type="number" min="0"></label><label>金額の上限（円）<input id="max" type="number" min="0"></label></div>
+<label class="check"><input id="deleted" type="checkbox">削除済みも表示</label></details>
+<p id="issue" role="alert"></p></section>
+<div class="bar results"><strong id="count" aria-live="polite"></strong><button id="clear" class="ghost">条件クリア</button></div>
+<p id="noMatch" hidden>条件に合う領収書はありません。</p>
+<div id="results">
+<table id="ledger"><thead><tr><th>取引年月日</th><th>取引先</th><th class="num">金額</th><th>科目</th><th>状態</th><th>版</th></tr></thead><tbody id="list"></tbody></table>
+<button id="more" hidden>続きを表示</button>
+<section id="summary"><h3>月次集計</h3><table><thead><tr><th>月</th><th>件数</th><th>合計金額</th><th>按分後</th></tr></thead><tbody id="month"></tbody><tfoot id="total"></tfoot></table></section>
+<p class="review" id="review"></p>
+<div class="actions" id="csvActions"><button id="csv">台帳 CSV</button><button id="journal">仕訳 CSV</button></div>
+</div></div></main>
+<section id="manual" hidden><h2>最初の1枚を登録する</h2><p>「一覧」→「領収書を登録」→「見本で試す」で、架空の領収書を読み取れます。取引先、日付、金額を画像と照合し、科目と事業按分を入力して保存してください。</p>
+<h3>記帳と修正</h3><p>一覧の取引先を押して状態を変更します。「編集」で内容を直すと、変更前の値が履歴に残ります。削除した項目は「詳しい条件」から表示して復元できます。</p>
+<h3>集計と出力</h3><p>月次集計と仕訳は削除済みを除外します。按分後の金額は1件ごとに四捨五入します。仕訳CSVは立替払いを想定した下書きです。科目と金額を確認してください。</p>
+<p>画像と入力内容はこのブラウザだけに保存します。バックアップや同期はありません。必ず原本を別に保管してください。</p></section>
+<dialog id="dialog" aria-labelledby="heading"><div class="bar"><h2 id="heading">領収書の詳細</h2><div class="actions"><a id="download">原本を保存</a><button id="cancel">閉じる</button></div></div>
+<p id="error" role="alert"></p>
+<div class="split"><div><img id="preview" alt="領収書の画像"><p id="pdf" hidden>PDFは「原本を保存」から取得できます。</p></div>
+<div class="stack">
+<div id="detail" class="stack"><dl id="facts"></dl><div class="actions"><button id="edit" class="primary">編集</button></div><div class="actions" id="statuses"></div><dl id="extra"></dl></div>
 <form id="fields" autocomplete="off">
-<label>支払先<input id="title" required maxlength="120" spellcheck="false"></label>
-<div class="pair">
-<label>日付<input type="date" id="date" required></label>
-<label>合計金額（円）<input id="amount" inputmode="numeric" required maxlength="16"></label>
-</div>
-<label>科目<select id="group"><option>未分類</option><option>消耗品費</option><option>旅費交通費</option><option>通信費</option><option>新聞図書費</option><option>その他</option></select></label>
-<label>読み取った文字<textarea id="body" rows="4" spellcheck="false" maxlength="50000"></textarea></label>
-<small>画像と照らし合わせ、読み間違いがあれば直してください。</small>
-<div class="actions"><button class="primary" id="save">この端末に保存</button><button type="button" class="plain" id="remove">削除</button></div>
-</form>
-</div></section>
-<section id="archive">
-<div class="line"><h2>保存した領収書 <small id="count" role="status"></small></h2>
-<input type="search" id="find" maxlength="100" placeholder="支払先・金額・日付・科目で検索" aria-label="保存したデータを検索" autocomplete="off" spellcheck="false"></div>
-<div id="list"></div>
-<p id="empty">「見本で試す」から、架空の領収書を読み取れます。</p>
-</section>
-<footer>画像と入力内容はこのブラウザに保存します。同期やバックアップはありません。大切な原本は別に保管してください。</footer>
-<noscript>このアプリを使用するにはJavaScriptが必要です。</noscript>
-</main>
-<script>/* CODE */</script>
-</body></html>
+<label>金額（円・税込）<input id="amount" required inputmode="numeric" maxlength="16"></label>
+<label>取引年月日<input id="date" type="date" required></label>
+<label>受領日<input id="received" type="date" required></label>
+<label>取引先<input id="title" maxlength="120" required></label>
+<label>勘定科目（候補）<input id="group" list="choices" maxlength="100"></label>
+<datalist id="choices"><option>消耗品費</option><option>旅費交通費</option><option>通信費</option><option>新聞図書費</option><option>その他</option></datalist>
+<label>事業按分（%）<input id="ratio" type="number" min="0" max="100" step="1" required></label>
+<label>用途メモ<textarea id="memo" rows="2" maxlength="2000"></textarea></label>
+<label>状態<select id="stage"><option>未記帳</option><option>要確認</option><option>記帳済</option></select></label>
+<label>読み取り内容<textarea id="body" rows="4" maxlength="50000"></textarea></label>
+<label id="similar" class="check" hidden><input type="checkbox" id="confirmDuplicate">同じ日付・金額・取引先の記録があります。別の取引であることを確認しました</label>
+<div class="actions"><button class="primary" id="save">保存</button><button type="button" id="abort">キャンセル</button></div></form>
+<details id="history"><summary>変更履歴</summary><div id="revisions"></div></details>
+<details id="raw"><summary>OCR 原文</summary><pre id="original"></pre></details>
+<div class="actions"><button id="remove">削除</button><button id="restore">復元</button><button id="purge">完全に削除</button></div></div></div></dialog>
+<script>/* CODE */</script></body></html>

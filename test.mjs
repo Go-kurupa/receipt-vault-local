@@ -16,3 +16,26 @@ test('金額の検証',()=>{
  assert.equal(yenValue('０'),0)
  assert.equal(yenValue('１，３２０'),1320)
 })
+
+import {receipt,totals,csv,inRange,allocated} from './model.mjs'
+const a=receipt({...doc,id:'1',amount:1001,ratio:50})
+const b=receipt({...doc,id:'2',amount:0,date:'2026-11-02'})
+const c={...a,deleted:true}
+test('旧版は要確認、事業按分100%',()=>assert.equal(b.ratio===100&&b.status==='要確認',true))
+test('削除済を除外し、1件ごとに円に丸める',()=>{
+  assert.equal(allocated(a),501)
+  assert.deepEqual(totals([a,c,a,b]).map(m=>[m.count,m.amount,m.share]),[[1,0,0],[2,2002,1002]])
+})
+test('範囲の両端と削除済の扱い',()=>{
+  assert.ok(inRange(a,{min:'1001',max:'1001',start:a.date,end:a.date}))
+  assert.ok(!inRange(b,{min:'1'}))
+  assert.ok(!inRange(a,{end:b.date}))
+  assert.ok(!inRange(c,{}))
+  assert.ok(inRange(c,{deleted:true}))
+})
+test('CSVの数式、引用符、仕訳の除外',()=>{
+  assert.ok(csv([{...a,title:'=1+1',memo:'A"B'}],false).includes("'=1+1"))
+  assert.ok(csv([{...a,memo:'A"B'}],false).includes('A""B'))
+  assert.equal(csv([a,c],true).split('\r\n').length,2)
+  assert.ok(csv([a,c],true).includes('501'))
+})

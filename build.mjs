@@ -13,6 +13,8 @@ const script = [dep('tesseract.js/dist/tesseract.min.js'), 'const resources='+JS
  text('model.mjs').replaceAll('export function','function'),text('app.js')].join('\n;\n')
 if (/<\\?\/script/i.test(script)) throw Error('Invalid embedded script')
 const hash=createHash('sha256').update(script).digest('base64')
+// Browser named elements can shadow the bundled OCR library's module detection.
+if (/\bid=["'](?:exports|module|define|Tesseract)["']/i.test(text('template.html'))) throw Error('Reserved DOM id')
 const output=text('template.html').replace('SCRIPT_HASH',hash).replace('/* CODE */',()=>script)
 mkdirSync('dist',{recursive:true})
 writeFileSync('dist/index.html',output)
