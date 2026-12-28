@@ -4,7 +4,7 @@
 
 **画像の読み取りから検索まで、端末のブラウザ内で動く単独版です。** アカウント登録やAPIキーは不要です。
 
-[![領収書保管庫の操作動画を見る](docs/cover.png)](docs/demo.mp4)
+https://github.com/user-attachments/assets/1bbc228c-69a7-48a2-94b5-29633efa2eb7
 
 [30秒の操作動画（MP4）](https://raw.githubusercontent.com/Go-kurupa/receipt-vault-local/main/docs/demo.mp4)　·　[日本語字幕（SRT）](docs/demo.ja.srt)
 
