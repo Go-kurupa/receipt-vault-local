@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {guess,matches,yenValue} from './model.mjs'
+import {tourEntries,guess,matches,yenValue} from './model.mjs'
 const doc={title:'みどり文具店',amount:1320,date:'2026-12-18',group:'消耗品費'}
 for(const [q,ok] of [['1,320円',true],['１３２０',true],['132',false],['文具',true],['2026/12/18',true],['消耗品',true],['',true]])test('検索 '+q,()=>assert.equal(matches(doc,q),ok))
 test('空白の画像',()=>assert.equal(guess('  ').title,''))
@@ -38,4 +38,16 @@ test('CSVの数式、引用符、仕訳の除外',()=>{
   assert.ok(csv([{...a,memo:'A"B'}],false).includes('A""B'))
   assert.equal(csv([a,c],true).split('\r\n').length,2)
   assert.ok(csv([a,c],true).includes('501'))
+})
+
+test('見本は明細、画像用の文字、月次集計の金額が揃う',()=>{
+  const docs=tourEntries(1000000)
+  for(const d of docs){
+    const parsed=guess(d.body)
+    assert.equal(+parsed.amount,d.amount)
+    assert.equal(parsed.title,d.title)
+    assert.equal(parsed.date,d.date)
+  }
+  assert.deepEqual(totals(docs).map(m=>[m.month,m.amount,m.share]),[['2026-11',2180,2180],['2026-12',3960,3300]])
+  assert.equal(allocated(docs.find(d=>matches(d,'文具'))),660)
 })

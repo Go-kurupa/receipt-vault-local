@@ -75,10 +75,34 @@ pre{white-space:pre-wrap;padding:12px;background:var(--bg);font:inherit}
  .split{grid-template-columns:1fr;gap:12px}#preview{max-height:32dvh}
  .range input{padding:8px 4px}
 }
+#tourBar{display:flex;align-items:center;gap:12px;min-height:44px;font-size:14px;padding:0 16px}
+#tourBar button{margin-left:auto;background:none;border:none;font-size:14px;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:4px;color:inherit}
+@media(max-width:450px){#tourBar{gap:8px;padding:0 12px;font-size:12px}}
+.tour header small{display:none}
+#tourBar{color:var(--link);background:var(--focus);margin-bottom:12px}
+#empty{display:flex;justify-content:center;gap:36px;align-items:center;margin:56px 0 24px;padding:40px 0;border-block:1px solid var(--line)}
+#empty svg{width:156px;color:var(--link)}
+#empty p{color:var(--sub);line-height:1.8;margin:12px 0 24px}
+#empty h2{font-size:21px}
+#intake:not([hidden])~#empty{display:none}
+#manual h2{margin-top:20px}
+#facts{display:grid;grid-template-columns:auto 1fr;gap:8px 24px;align-items:center;margin-bottom:20px}
+#facts :is(dt,dd){margin:0}
+#facts dd:first-of-type{font-size:28px;font-weight:700}
+#extra{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 24px;padding-top:16px;border-top:1px solid var(--line)}
+#extra :is(dt,dd){margin:0}dt{color:var(--sub)}
+#extra dt{max-width:9em}
+#list td.num,#summary td{font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ #empty{flex-direction:column;gap:20px;margin-top:20px;padding:24px 12px}
+ #empty svg{width:110px}#empty h2{font-size:18px}#empty .actions button{width:100%}
+ #extra{gap:12px}#extra dt{max-width:7em}
+}
 </style></head>
 <body>
 <header><h1>領収書</h1><small>このブラウザに保存</small></header>
 <nav><button id="showList" aria-current="page">一覧</button><button id="help">使い方</button></nav>
+<div id="tourBar" hidden><b>見本</b><span>変更は保存されません</span><button id="finishTour">見本を終了</button></div>
 <main id="archive">
 <div class="bar"><button id="register" class="primary">領収書を登録</button><button class="ghost" id="refresh">再読み込み</button></div>
 <section id="intake" hidden>
@@ -88,7 +112,16 @@ pre{white-space:pre-wrap;padding:12px;background:var(--bg);font:inherit}
 <input type="file" hidden id="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
 </section>
 <p id="state" role="status"></p>
-<p id="empty">まだ領収書が登録されていません。</p>
+<section id="empty" hidden>
+<svg aria-hidden="true" viewBox="0 0 160 136" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+<path d="M38 29 17 36l24 85 62-17" fill="var(--focus)"/>
+<path d="M43 10l7 5 7-5 7 5 7-5 7 5 7-5 7 5 7-5 7 5 7-5v111l-7-5-7 5-7-5-7 5-7-5-7 5-7-5-7 5-7-5-7 5Z" fill="var(--paper)"/>
+<path d="M57 58h42M57 70h26M92 70h7M57 84h40M69 28l8 10 8-10M77 38v12M69 39h16M69 44h16"/>
+<circle cx="112" cy="94" r="23" fill="var(--link)"/><path stroke="var(--on)" d="m100 93 8 8 16-17" stroke-width="4"/>
+</svg>
+<div><h2>レシートを1枚、登録してみましょう</h2>
+<p>写真から店名、日付、金額を読み取ります。<br>手元にないときは、3枚の見本で検索や月次集計を試せます。</p>
+<div class="actions"><button class="primary" id="begin">ファイルを選ぶ</button><button data-tour>見本の台帳を開く</button></div></div></section>
 <div id="records" hidden>
 <section class="filters" aria-label="絞り込み">
 <div class="filter"><label>取引先<input type="search" placeholder="店名で絞り込み" id="find" autocomplete="off"></label>
@@ -108,7 +141,7 @@ pre{white-space:pre-wrap;padding:12px;background:var(--bg);font:inherit}
 <p class="review" id="review"></p>
 <div class="actions" id="csvActions"><button id="csv">台帳 CSV</button><button id="journal">仕訳 CSV</button></div>
 </div></div></main>
-<section id="manual" hidden><h2>最初の1枚を登録する</h2><p>「一覧」→「領収書を登録」→「見本で試す」で、架空の領収書を読み取れます。取引先、日付、金額を画像と照合し、科目と事業按分を入力して保存してください。</p>
+<section id="manual" hidden><button data-tour>見本の台帳を開く</button><h2>最初の1枚を登録する</h2><p>「一覧」→「領収書を登録」→「見本で試す」で、架空の領収書を読み取れます。取引先、日付、金額を画像と照合し、科目と事業按分を入力して保存してください。</p>
 <h3>記帳と修正</h3><p>一覧の取引先を押して状態を変更します。「編集」で内容を直すと、変更前の値が履歴に残ります。削除した項目は「詳しい条件」から表示して復元できます。</p>
 <h3>集計と出力</h3><p>月次集計と仕訳は削除済みを除外します。按分後の金額は1件ごとに四捨五入します。仕訳CSVは立替払いを想定した下書きです。科目と金額を確認してください。</p>
 <p>画像と入力内容はこのブラウザだけに保存します。バックアップや同期はありません。必ず原本を別に保管してください。</p></section>

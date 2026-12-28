@@ -74,3 +74,18 @@ export function csv(rows,journal){
   }
   return '\ufeff'+lines.map(line=>line.map(quote).join(',')).join('\r\n')
 }
+
+// Fictional examples shared by the guided tour and its printable receipts.
+export function tourEntries(now){
+  const samples=[
+    ['北町書店','2026-12-21','新聞図書費','未記帳','業界年鑑',2640,100,'展示の参考資料'],
+    ['こはる交通','2026-11-22','旅費交通費','要確認','乗車代',2180,100,'会場の下見'],
+    ['みどり文具店','2026-12-18','消耗品費','記帳済','ノート',1320,50,'打ち合わせ用のノートとペン']
+  ]
+  return samples.map(([title,date,group,status,item,amount,ratio,memo],i)=>{
+    const lines=[title,'領収書',date.replaceAll('-','/'),'',
+      ...(i===2?['ノート      880円','ペン        440円']:[item+'    '+amount.toLocaleString('ja-JP')+'円','']),
+      '','合計       '+amount.toLocaleString('ja-JP')+'円']
+    return receipt({id:'DEMO-00'+(i+1),changed:now-60000*i,title,date,group,status,amount,ratio,memo,body:lines.join('\n')})
+  })
+}
